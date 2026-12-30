@@ -1,0 +1,46 @@
+### CareSlot API Collection (VS Code REST Client / IntelliJ HTTP Client)
+@baseUrl = http://localhost:8080/api
+
+### 1. Public Settings
+GET {{baseUrl}}/settings/public
+
+### 2. List Services
+GET {{baseUrl}}/services
+
+### 3. List Providers for Service 1
+GET {{baseUrl}}/providers?serviceId=1
+
+### 4. Generate Available Slots (Asia/Kolkata)
+GET {{baseUrl}}/slots?providerId=1&serviceId=1&date=2026-12-28&timezone=Asia/Kolkata
+
+### 5. Login as Admin
+# @name adminLogin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@careslot.in",
+  "password": "Password@123"
+}
+
+### 6. Admin Dashboard Stats
+GET {{baseUrl}}/admin/stats
+Authorization: Bearer {{adminLogin.response.body.token}}
+
+### 7. Manually Trigger Due Reminders (Admin)
+POST {{baseUrl}}/admin/reminders/run
+Authorization: Bearer {{adminLogin.response.body.token}}
+
+### 8. Login as Customer
+# @name customerLogin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "rahul@example.com",
+  "password": "Password@123"
+}
+
+### 9. Get My Bookings
+GET {{baseUrl}}/bookings/me
+Authorization: Bearer {{customerLogin.response.body.token}}

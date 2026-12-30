@@ -1,0 +1,11 @@
+# Railway deployment configuration (backend service)
+# Point Railway service root directory to /backend or deploy using Dockerfile.
+[build]
+builder = "dockerfile"
+dockerfilePath = "Dockerfile"
+
+[deploy]
+healthcheckPath = "/actuator/health"
+healthcheckTimeout = 120
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 5
