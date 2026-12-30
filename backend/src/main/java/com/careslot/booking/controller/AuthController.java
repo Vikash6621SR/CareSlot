@@ -30,6 +30,9 @@ public class AuthController {
     @Value("${app.cookie.secure:false}")
     private boolean cookieSecure;
 
+    @Value("${app.cookie.same-site:Lax}")
+    private String cookieSameSite;
+
     @Value("${app.jwt.expiration-ms:28800000}")
     private long jwtExpirationMs;
 
@@ -99,7 +102,7 @@ public class AuthController {
         ResponseCookie clear = ResponseCookie.from(JwtAuthenticationFilter.cookieNameForPortal(portal), "")
                 .httpOnly(true)
                 .secure(cookieSecure)
-                .sameSite("Lax")
+                .sameSite(cookieSameSite)
                 .path("/")
                 .maxAge(0)
                 .build();
@@ -148,7 +151,7 @@ public class AuthController {
         ResponseCookie cookie = ResponseCookie.from(JwtAuthenticationFilter.cookieNameForPortal(portal), token)
                 .httpOnly(true)
                 .secure(cookieSecure)
-                .sameSite("Lax")
+                .sameSite(cookieSameSite)
                 .path("/")
                 .maxAge(Duration.ofMillis(jwtExpirationMs))
                 .build();

@@ -184,6 +184,36 @@ cd ../frontend && npm ci && npm run build
 
 ---
 
+## Deploying with Vercel (Frontend) + Render (Backend)
+
+CareSlot is pre-configured so Vercel proxies `/api/*` straight to Render via [frontend/vercel.json](frontend/vercel.json), keeping portal-isolated `httpOnly` auth cookies **same-origin** (works reliably across Chrome, Safari, Edge, and Brave).
+
+> **Database note:** Render does not offer managed MySQL (only PostgreSQL). Connect Render's `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD` to a managed MySQL 8 database (for example **Aiven MySQL Free Tier**, **TiDB Cloud Serverless**, or **Railway MySQL**).
+
+### 1. Deploy Backend on Render
+1. In [Render](https://dashboard.render.com/), click **New + → Blueprint** and select this GitHub repo (reads [render.yaml](render.yaml)).
+2. Set the required environment variables (generate `JWT_SECRET` and `APP_ENCRYPTION_KEY` with `openssl rand -base64 32`):
+   - `DB_URL` — e.g. `jdbc:mysql://HOST:PORT/careslot_db?sslMode=REQUIRED&serverTimezone=UTC`
+   - `DB_USERNAME`, `DB_PASSWORD`
+   - `JWT_SECRET`, `APP_ENCRYPTION_KEY`
+   - `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`
+   - `CORS_ALLOWED_ORIGINS` — set to your Vercel URL once deployed (e.g. `https://care-slot.vercel.app`)
+   - Optional: `BOOTSTRAP_ADMIN_EMAIL`, `BOOTSTRAP_ADMIN_PASSWORD` (clear after first login), `MAIL_*`
+3. Wait for `/actuator/health` to turn green and copy your Render service URL (e.g. `https://careslot-backend.onrender.com`).
+
+### 2. Deploy Frontend on Vercel
+1. If your Render URL differs from `https://careslot-backend.onrender.com`, update `destination` in [frontend/vercel.json](frontend/vercel.json).
+2. In [Vercel](https://vercel.com/new), import `Vikash6621SR/CareSlot`:
+   - **Root Directory:** `frontend`
+   - **Framework Preset:** `Vite`
+   - **Build Command:** `npm run build`
+   - **Output Directory:** `dist`
+   - Leave `VITE_API_BASE_URL` unset (or set to `/api`) so requests go through Vercel's rewrite proxy.
+3. Click **Deploy**, then copy your Vercel URL into `CORS_ALLOWED_ORIGINS` on Render and trigger a redeploy.
+4. *(Razorpay webhooks)* Point your Razorpay Dashboard webhook URL directly to `https://<your-render-url>/api/payments/webhook` for event `payment.captured`.
+
+*(Alternative: see below if you prefer deploying both services on Railway.)*
+
 ## Deploying to Railway
 
 1. Create a Railway project and add a **MySQL** plugin.

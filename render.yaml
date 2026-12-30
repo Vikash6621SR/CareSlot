@@ -1,0 +1,79 @@
+# Render Blueprint for CareSlot Backend (Spring Boot 3 + Java 21 Docker)
+# Note: Render does not provide managed MySQL. Point DB_URL/DB_USERNAME/DB_PASSWORD
+# to a managed MySQL 8 instance (e.g., Aiven MySQL Free Tier, TiDB Cloud, or Railway MySQL).
+
+services:
+  - type: web
+    name: careslot-backend
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /actuator/health
+    autoDeploy: true
+    envVars:
+      # --- MySQL 8 Database (external managed MySQL) ---
+      # Example: jdbc:mysql://HOST:PORT/careslot_db?sslMode=REQUIRED&serverTimezone=UTC
+      - key: DB_URL
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+
+      # --- Security Keys (generate each with: openssl rand -base64 32) ---
+      - key: JWT_SECRET
+        sync: false
+      - key: JWT_EXPIRATION_MS
+        value: "28800000"
+      - key: APP_ENCRYPTION_KEY
+        sync: false
+
+      # --- Auth Cookies & CORS ---
+      # Keep SameSite=Lax when Vercel proxies /api/* (recommended, works in Safari too).
+      # Set APP_COOKIE_SAME_SITE=None only if calling Render directly from a different origin.
+      - key: APP_COOKIE_SECURE
+        value: "true"
+      - key: APP_COOKIE_SAME_SITE
+        value: "Lax"
+      # Replace with your actual Vercel URL, e.g. https://care-slot.vercel.app
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+
+      # --- Razorpay Payments ---
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
+      - key: RAZORPAY_WEBHOOK_SECRET
+        sync: false
+
+      # --- Email Reminders (optional SMTP; logs email previews when MAIL_HOST is blank) ---
+      - key: MAIL_ENABLED
+        value: "true"
+      - key: MAIL_HOST
+        value: ""
+      - key: MAIL_PORT
+        value: "587"
+      - key: MAIL_USERNAME
+        value: ""
+      - key: MAIL_PASSWORD
+        value: ""
+      - key: MAIL_SMTP_AUTH
+        value: "true"
+      - key: MAIL_SMTP_STARTTLS
+        value: "true"
+      - key: MAIL_FROM
+        value: "no-reply@careslot.local"
+
+      # --- Optional Initial Admin (clear after first login) ---
+      - key: BOOTSTRAP_ADMIN_EMAIL
+        sync: false
+      - key: BOOTSTRAP_ADMIN_PASSWORD
+        sync: false
+
+      # --- Production Defaults ---
+      - key: SWAGGER_ENABLED
+        value: "false"
+      - key: HEALTH_MAIL_ENABLED
+        value: "false"

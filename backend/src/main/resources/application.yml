@@ -74,6 +74,8 @@ app:
   cookie:
     # Set true in HTTPS production!
     secure: ${APP_COOKIE_SECURE:false}
+    # Keep Lax when Vercel proxies /api/* (recommended); use None only for direct cross-origin requests.
+    same-site: ${APP_COOKIE_SAME_SITE:Lax}
 
 razorpay:
   # REQUIRED. Use rzp_test_... keys while developing.
@@ -97,6 +99,10 @@ management:
   endpoint:
     health:
       show-details: when_authorized
+  health:
+    mail:
+      # Disabled by default so Render health checks pass even when SMTP isn't configured yet.
+      enabled: ${HEALTH_MAIL_ENABLED:false}
 
 logging:
   level:
