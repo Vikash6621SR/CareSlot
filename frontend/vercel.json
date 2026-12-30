@@ -3,7 +3,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://careslot-backend.onrender.com/api/:path*"
+      "destination": "https://careslot-production-d0a7bfc7.up.railway.app/api/:path*"
     }
   ],
   "headers": [
